@@ -80,7 +80,7 @@ body::before{
 .loading-bar.err{background:var(--red);}
 
 /* FORM CARD */
-.form-card{background:#fff;border-radius:16px;box-shadow:var(--sh2);overflow:hidden;margin-bottom:16px;margin-top:4px;max-width:100%;}
+.form-card{background:#fff;border-radius:16px;box-shadow:var(--sh2);overflow:visible;margin-bottom:16px;margin-top:4px;max-width:100%;}
 /* form-header removed */
 .form-body{padding:16px;}
 
@@ -91,7 +91,7 @@ body::before{
   .form-grid .form-group.full{grid-column:1;}
   .time-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 }
-.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group{display:flex;flex-direction:column;gap:5px;position:relative;}
 .form-group.full{grid-column:1/-1;}
 label{font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:5px;}
 label .req{color:var(--red);}
@@ -150,7 +150,7 @@ textarea{resize:none;height:80px;}
 .notify-chip.checked .dot{background:var(--gold);}
 
 /* MULTI SELECT */
-.multi-select-wrap{position:relative;z-index:10;}
+.multi-select-wrap{position:relative;z-index:10;}.multi-select-wrap.active{z-index:100;}
 .multi-select-display{
   border:1.5px solid var(--paper3);border-radius:var(--r);
   padding:11px 13px;background:var(--paper);cursor:pointer;
@@ -537,17 +537,31 @@ function renderGroupDropdown() {
     : '<div style="padding:14px;text-align:center;color:#999;font-size:13px">尚未載入名單</div>';
 }
 function toggleMS(type) {
-  const dd = document.getElementById(type+'Dropdown');
-  const d  = document.getElementById(type+'Display');
+  const dd   = document.getElementById(type+'Dropdown');
+  const d    = document.getElementById(type+'Display');
+  const wrap = d.closest('.multi-select-wrap');
   const open = dd.classList.toggle('open');
   d.classList.toggle('open', open);
-  if (open) setTimeout(() => document.addEventListener('click', e => closeMS(e, type), {once:true}), 0);
+
+  if (open) {
+    // 關閉其他所有下拉，降低其 z-index
+    document.querySelectorAll('.multi-select-wrap').forEach(w => {
+      w.classList.remove('active');
+    });
+    // 自己的 wrap 提升 z-index
+    wrap.classList.add('active');
+    setTimeout(() => document.addEventListener('click', e => closeMS(e, type), {once:true}), 0);
+  } else {
+    wrap.classList.remove('active');
+  }
 }
 function closeMS(e, type) {
-  const dd = document.getElementById(type+'Dropdown');
-  const d  = document.getElementById(type+'Display');
+  const dd   = document.getElementById(type+'Dropdown');
+  const d    = document.getElementById(type+'Display');
   if (!dd?.contains(e.target) && !d?.contains(e.target)) {
-    dd?.classList.remove('open'); d?.classList.remove('open');
+    dd?.classList.remove('open');
+    d?.classList.remove('open');
+    d?.closest('.multi-select-wrap')?.classList.remove('active');
   }
 }
 function toggleItem(type, i) {

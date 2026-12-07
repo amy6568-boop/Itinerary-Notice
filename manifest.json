@@ -1,7 +1,7 @@
 {
   "name": "華森行程通報",
   "short_name": "華森通報",
-  "description": "華森建業 行程通報與提醒系統 v7",
+  "description": "華森建業 行程通報與提醒系統 v8",
   "start_url": "https://amy6568-boop.github.io/Itinerary-Notice/",
   "scope": "https://amy6568-boop.github.io/Itinerary-Notice/",
   "display": "standalone",
